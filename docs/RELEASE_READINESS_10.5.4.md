@@ -122,3 +122,9 @@ Do not claim secure pairing, central authentication, SPDW Hub or remote control 
 The Pygame candidate has been integrated and both exact-head PR CI (#989) and post-merge mainline CI (#990) are green. The remaining blockers are not code-merge blockers: generated captures need manual review, the H700 framebuffer/NEXUS/external-app path needs physical testing, RG35XXSP issues #1/#2/#42 remain open, and BaseStation is explicitly outside the release scope until issue #78 is satisfied.
 
 The next safe sequence is: manually inspect the artifacts, run the physical H700 smoke test with rollback available, resolve or explicitly scope the open device issues, then build the final release candidate. **Do not create a v10.5.4 tag before those gates close.**
+
+## Evening integration evidence — 2026-11-28
+
+- Verified [CI run #46128225879](https://github.com/SilverCrow2323/Void-Desk-Project/actions/runs/46128225879) on commit `5bdf204`; the LÖVE/service integration, QWASAR portal and package jobs passed.
+- Coverage included Lua compilation, scene-manager/service-bridge tests, every registered LÖVE screen capture, pinned Rt:Tailscale-M static/model/QR/UI tests, arm64 Tailscale binary verification, QEMU daemon/watchdog/boot/web-panel integration, `.muxapp` and Debian `.deb` builds, portal unit tests, repository integrity and graphical-asset checks.
+- QEMU and CI package builds are not physical RG35XX H evidence. The existing NO-GO decision remains: inspect generated captures, test framebuffer/NEXUS/external-app paths on the H700, and close or explicitly scope the remaining device issues before tagging v10.5.4.
