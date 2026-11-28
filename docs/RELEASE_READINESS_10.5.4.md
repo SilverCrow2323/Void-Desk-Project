@@ -128,3 +128,8 @@ The next safe sequence is: manually inspect the artifacts, run the physical H700
 - Verified [CI run #46128225879](https://github.com/SilverCrow2323/Void-Desk-Project/actions/runs/46128225879) on commit `5bdf204`; the LÖVE/service integration, QWASAR portal and package jobs passed.
 - Coverage included Lua compilation, scene-manager/service-bridge tests, every registered LÖVE screen capture, pinned Rt:Tailscale-M static/model/QR/UI tests, arm64 Tailscale binary verification, QEMU daemon/watchdog/boot/web-panel integration, `.muxapp` and Debian `.deb` builds, portal unit tests, repository integrity and graphical-asset checks.
 - QEMU and CI package builds are not physical RG35XX H evidence. The existing NO-GO decision remains: inspect generated captures, test framebuffer/NEXUS/external-app paths on the H700, and close or explicitly scope the remaining device issues before tagging v10.5.4.
+
+## Release readiness verification — 2026-11-28
+
+- Workflow evidence: https://github.com/SilverCrow2323/Void-Desk-Project/actions/runs/46180308924.
+- The Python checks, RG35XX H `.muxapp` and Debian `.deb` builds, and Lua/LÖVE/Rt:Tailscale integration jobs passed. The separate LÖVE hub-route parity regression PR #107 also has a passing CI run. These are host/CI results only; muOS boot, controller mapping, Debian guest, APT and Uplink behavior still require device/guest validation.
