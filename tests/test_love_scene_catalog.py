@@ -135,3 +135,27 @@ def test_visible_media_vault_destinations_are_not_replaced_by_stub_routes():
         assert f'sm.push("{destination}", {{}})' in home
         assert (LOVE / "scenes" / f"{destination}.lua").is_file()
     assert 'sm.push("hub_stub", {})' not in home
+
+
+
+def test_primary_hub_modules_exist_in_both_frontends():
+    root = Path(__file__).resolve().parents[1]
+    love_scenes = root / "love" / "scenes"
+    pygame_hubs = root / "desk" / "hubs"
+    shared_hubs = {
+        "forge": "hub_forge.lua",
+        "info": "hub_info.lua",
+        "mapps": "hub_mapps.lua",
+        "media": "hub_media.lua",
+        "settings": "hub_settings.lua",
+        "toolbox": "hub_toolbox.lua",
+        "uplink": "hub_uplink.lua",
+        "workshop": "hub_workshop.lua",
+    }
+    missing = []
+    for hub, love_scene in shared_hubs.items():
+        if not (pygame_hubs / f"{hub}.py").is_file():
+            missing.append(f"Pygame:{hub}")
+        if not (love_scenes / love_scene).is_file():
+            missing.append(f"LÖVE:{love_scene}")
+    assert not missing, "primary frontend modules missing: " + ", ".join(missing)
