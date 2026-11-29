@@ -120,3 +120,10 @@ the generic `hub_stub` route for this hub.
 These checks prove source-level route resolution only. They do not prove
 controller interaction, playback, service availability or H700 hardware
 behaviour; those remain in the device-validation gate above.
+
+
+## Shared primary-hub module inventory — 2026-11-29
+
+The host regression suite now checks that the eight primary hub modules have both a Pygame implementation and a corresponding LÖVE scene: FORGE, INFO, MApps, MEDIA, SETTINGS, TOOLBOX, UPLINK and WORKSHOP. This is a module-presence gate only; it does not assert identical controls, actions, service behavior or visual output.
+
+Evidence: [Python checks and package build run #46276945059](https://github.com/SilverCrow2323/Void-Desk-Project/actions/runs/46276945059) reported the Python checks and both .muxapp/.deb packaging jobs successful. The LÖVE visual/integration job was still in progress when this note was written. H700 physical controller and service validation remain outstanding.
