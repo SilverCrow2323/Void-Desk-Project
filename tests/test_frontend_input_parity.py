@@ -11,7 +11,7 @@ from desk.desktop_input import DesktopInputBridge
 
 def _pygame_stub():
     names = (
-        "RETURN", "a", "b", "x", "y", "1", "2", "3", "4", "q", "e", "F8", "F9", "m",
+        "RETURN", "a", "b", "x", "y", "1", "2", "3", "4", "q", "e", "F8", "F9", "m",\n        "UP", "DOWN", "LEFT", "RIGHT",
     )
     values = {f"K_{name}": name.lower() for name in names}
     values.update({"joystick": None})
