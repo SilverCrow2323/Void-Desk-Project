@@ -35,3 +35,11 @@ def test_pygame_stub_does_not_open_or_require_a_controller():
     bridge = DesktopInputBridge(_pygame_stub())
     assert bridge.poll() == []
     assert bridge.hat() == (0, 0)
+
+
+def test_escape_and_function_keys_keep_the_documented_logical_actions():
+    bridge = DesktopInputBridge(_pygame_stub())
+    assert bridge.keymap["escape"] == "B"
+    assert bridge.keymap["f8"] == "SELECT"
+    assert bridge.keymap["f9"] == "START"
+    assert bridge.keymap["m"] == "MENU"
