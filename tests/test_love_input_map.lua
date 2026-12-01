@@ -30,4 +30,9 @@ assert(input.GAMEPAD_NAMES.rightshoulder == "r1")
 assert(input.GAMEPAD_NAMES.leftstick == "l3")
 assert(input.GAMEPAD_NAMES.rightstick == "r3")
 
+assert(input.GAMEPAD_NAMES.start == "start")
+assert(input.GAMEPAD_NAMES.righttrigger == "r2")
+assert(input.JOYBTN_FALLBACK[9] == "start")
+assert(input.JOYBTN_FALLBACK[7] == "r2")
+
 print("LÖVE/Pygame desktop keyboard parity: OK")
