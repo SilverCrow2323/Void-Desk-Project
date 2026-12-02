@@ -26,3 +26,13 @@ Start and R2 are distinct actions. The generic controller mapping must not alias
 - luajit tests/test_love_input_map.lua
 
 These tests verify source-level action-map parity and fallback identity. They do not prove physical button enumeration or muOS Andromeda behavior. Record those separately in the H700 release smoke-test evidence.
+
+
+## Analog fallback and debounce
+
+- The first two axes are mapped to left/right and up/down only when no physical hat is present.
+- A direction is emitted on threshold entry, not on every analog sample; returning to the deadzone resets the edge state.
+- The shared input layer debounces duplicate hat/axis direction events while retaining a shorter button debounce for rapid taps.
+- Host regression: `luajit tests/test_love_input_map.lua` covers both axis directions, hat priority, deadzone reset and duplicate-event suppression.
+
+This is an input-adapter contract only. Physical stick calibration, H700 controller enumeration and the muOS Andromeda Start/R2 quirk still require device evidence.
