@@ -2,6 +2,7 @@
 local input = {}
 local listeners = {}
 local DEBUG = (os.getenv("VOIDDESK_DEBUG_INPUT") == "1")
+local axis_state = {}
 
 -- Debounce: per evitare doppio trigger (hat + gamepad_dpad + axis)
 local last_emit = {}
@@ -81,6 +82,19 @@ input.JOYBTN_FALLBACK = {
 }
 
 input.DEADZONE = 0.5
-local axis_state = {}
+
+-- Convert only the first two axes into D-pad edge events. A hat takes priority;
+-- returning to the deadzone resets the edge state without emitting a direction.
+function input.axis_direction(axis, value, has_hat)
+    if has_hat or axis < 0 or axis > 1 then return nil end
+    local direction = 0
+    if value > input.DEADZONE then direction = 1
+    elseif value < -input.DEADZONE then direction = -1 end
+    local previous = axis_state[axis] or 0
+    axis_state[axis] = direction
+    if direction == 0 or direction == previous then return nil end
+    if axis == 0 then return direction > 0 and "right" or "left" end
+    return direction > 0 and "down" or "up"
+end
 
 return input
