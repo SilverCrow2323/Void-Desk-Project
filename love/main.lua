@@ -10,7 +10,6 @@ local visual_capture = require("core.visual_capture")
 local qwasar_profile = require("core.qwasar_profile")
 local qwasar_nodes = require("core.nodes")
 local crt_on     = true
-local axis_state = {} -- analog-stick edge tracking (per axis)
 
 function love.load()
     config.load()
@@ -136,22 +135,6 @@ end
 
 -- ─── AXIS (analog stick as d-pad fallback) ────────────────
 function love.joystickaxis(joystick, axis, value)
-    -- Heuristic: only treat as d-pad if no hat is present
-    if joystick:getHatCount() > 0 then return end
-    if axis > 1 then return end  -- axes 0/1 are typically left stick X/Y
-
-    local prev = axis_state[axis] or 0
-    local dir = 0
-    if value >  input.DEADZONE then dir =  1
-    elseif value < -input.DEADZONE then dir = -1 end
-    axis_state[axis] = dir
-
-    if dir == prev then return end
-    if axis == 0 then
-        if dir ==  1 then input.press("right", "axis:x+")
-        elseif dir == -1 then input.press("left",  "axis:x-") end
-    elseif axis == 1 then
-        if dir == -1 then input.press("up",   "axis:y-")
-        elseif dir ==  1 then input.press("down", "axis:y+") end
-    end
+    local action = input.axis_direction(axis, value, joystick:getHatCount() > 0)
+    if action then input.press(action, "axis:" .. tostring(axis)) end
 end

@@ -17,6 +17,15 @@ def test_forge_menu_has_no_duplicate_labels():
     assert not duplicates, "duplicate Forge menu entries: " + ", ".join(duplicates)
 
 
+def test_forge_menu_labels_are_nonempty_trimmed_and_casefold_unique():
+    labels = _labels(LOVE / "scenes" / "hub_forge.lua")
+    assert labels
+    assert all(label and label == label.strip() for label in labels)
+    folded = [label.casefold() for label in labels]
+    duplicates = sorted({label for label in folded if folded.count(label) > 1})
+    assert not duplicates, "case-insensitive duplicate Forge labels: " + ", ".join(duplicates)
+
+
 def test_toolbox_calculator_and_clock_open_existing_scenes():
     source = (LOVE / "scenes" / "hub_toolbox.lua").read_text(encoding="utf-8")
     for scene in ("tool_calc", "tool_clock"):
@@ -114,3 +123,48 @@ def test_media_vault_subroutes_resolve_and_use_the_registered_mainline_contract(
             assert f'bridge.call("{command}"' not in source, (
                 f"{scene_name} uses obsolete bridge API name {command}"
             )
+
+
+def test_all_explicit_hub_scene_pushes_resolve_to_real_scenes():
+    missing = set()
+    for source_path in (LOVE / "scenes").glob("hub_*.lua"):
+        source = source_path.read_text(encoding="utf-8")
+        for scene_name in re.findall(
+            r'sm\.push\(\s*["\']([a-zA-Z0-9_]+)["\']',
+            source,
+        ):
+            if not (LOVE / "scenes" / f"{scene_name}.lua").is_file():
+                missing.add(f"{source_path.name} -> {scene_name}")
+    assert not missing, "hub routes without scene modules: " + ", ".join(sorted(missing))
+
+
+def test_visible_media_vault_destinations_are_not_replaced_by_stub_routes():
+    home = (LOVE / "scenes" / "hub_media.lua").read_text(encoding="utf-8")
+    for destination in ("void_radio", "media_library", "hub_iptv"):
+        assert f'sm.push("{destination}", {{}})' in home
+        assert (LOVE / "scenes" / f"{destination}.lua").is_file()
+    assert 'sm.push("hub_stub", {})' not in home
+
+
+
+def test_primary_hub_modules_exist_in_both_frontends():
+    root = Path(__file__).resolve().parents[1]
+    love_scenes = root / "love" / "scenes"
+    pygame_hubs = root / "desk" / "hubs"
+    shared_hubs = {
+        "forge": "hub_forge.lua",
+        "info": "hub_info.lua",
+        "mapps": "hub_mapps.lua",
+        "media": "hub_media.lua",
+        "settings": "hub_settings.lua",
+        "toolbox": "hub_toolbox.lua",
+        "uplink": "hub_uplink.lua",
+        "workshop": "hub_workshop.lua",
+    }
+    missing = []
+    for hub, love_scene in shared_hubs.items():
+        if not (pygame_hubs / f"{hub}.py").is_file():
+            missing.append(f"Pygame:{hub}")
+        if not (love_scenes / love_scene).is_file():
+            missing.append(f"LÖVE:{love_scene}")
+    assert not missing, "primary frontend modules missing: " + ", ".join(missing)
