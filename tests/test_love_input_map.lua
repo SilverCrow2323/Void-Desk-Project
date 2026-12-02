@@ -36,3 +36,30 @@ assert(input.JOYBTN_FALLBACK[9] == "start")
 assert(input.JOYBTN_FALLBACK[7] == "r2")
 
 print("LÖVE/Pygame desktop keyboard parity: OK")
+
+
+-- Analog fallback emits only threshold-crossing edges and yields to a physical hat.
+assert(input.axis_direction(0, 0.7, false) == "right")
+assert(input.axis_direction(0, 0.8, false) == nil)
+assert(input.axis_direction(0, 0.0, false) == nil)
+assert(input.axis_direction(0, -0.7, false) == "left")
+assert(input.axis_direction(1, -0.7, false) == "up")
+assert(input.axis_direction(1, 0.7, false) == "down")
+assert(input.axis_direction(0, 0.7, true) == nil)
+assert(input.axis_direction(2, 0.7, false) == nil)
+
+-- Shared debounce prevents duplicate hat/axis events while retaining quick button taps.
+local now = 0
+love = { timer = { getTime = function() return now end } }
+input.clear()
+local emitted = {}
+input.on("press", function(action) table.insert(emitted, action) end)
+input.press("up", "hat")
+now = 0.05; input.press("up", "axis")
+now = 0.13; input.press("up", "hat")
+now = 0.14; input.press("a", "keyboard")
+now = 0.16; input.press("a", "gamepad")
+now = 0.20; input.press("a", "keyboard")
+assert(table.concat(emitted, ",") == "up,up,a,a")
+
+print("LÖVE analog-axis and debounce regression checks: OK")
