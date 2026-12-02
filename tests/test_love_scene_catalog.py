@@ -17,6 +17,15 @@ def test_forge_menu_has_no_duplicate_labels():
     assert not duplicates, "duplicate Forge menu entries: " + ", ".join(duplicates)
 
 
+def test_forge_menu_labels_are_nonempty_trimmed_and_casefold_unique():
+    labels = _labels(LOVE / "scenes" / "hub_forge.lua")
+    assert labels
+    assert all(label and label == label.strip() for label in labels)
+    folded = [label.casefold() for label in labels]
+    duplicates = sorted({label for label in folded if folded.count(label) > 1})
+    assert not duplicates, "case-insensitive duplicate Forge labels: " + ", ".join(duplicates)
+
+
 def test_toolbox_calculator_and_clock_open_existing_scenes():
     source = (LOVE / "scenes" / "hub_toolbox.lua").read_text(encoding="utf-8")
     for scene in ("tool_calc", "tool_clock"):
